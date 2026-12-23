@@ -1,26 +1,20 @@
-# Trinh Van Duc - Personal Portfolio
+# duc99nd.github.io
 
-This repository contains the source code for my personal portfolio website, hosted on [GitHub Pages](https://duc99nd.github.io).
+My personal site: [duc99nd.github.io](https://duc99nd.github.io/)
 
-## Overview
+The first screen is a snake game played on my real GitHub contribution calendar. It plays by itself until you press **Play it yourself**. Then steer with the arrow keys, W A S D, a swipe or the buttons on a phone.
 
-A responsive, single-page portfolio built with:
-- **HTML5** for semantic structure
-- **Vanilla CSS3** featuring Glassmorphism, Dark Mode, and CSS Grid/Flexbox
-- **Vanilla JavaScript** for scroll animations (IntersectionObserver) and smooth navigation
+## How it works
 
-## Local Development
+- Plain HTML, CSS and JavaScript. No framework, no build step.
+- `script.js` draws the board on a canvas. The autopilot looks for the shortest way to the next day with contributions, and turns only where it still has room for its body.
+- A [GitHub Action](https://github.com/duc99nd/duc99nd/blob/main/.github/workflows/snake.yml) saves the calendar and the state of my pull requests every day. `data/contributions.json` is the fallback when that file cannot be loaded.
+- Light and dark themes follow the system. With reduced motion turned on, the snake waits until you play.
 
-To run this project locally, simply open the `index.html` file in any modern web browser, or serve it using a local HTTP server:
+## Run it locally
 
 ```bash
-# Using Python
 python3 -m http.server 8000
-
-# Using Node.js (npx)
-npx serve
 ```
 
-## License
-
-This project is open-source and available under the MIT License.
+Then open <http://localhost:8000>.
