@@ -20,8 +20,8 @@
   function readColors() {
     const probe = document.createElement('i');
     game.append(probe);
-    for (const [name, value] of [['ink', '--limeink'], ['cell', '--cell'], ['food', '--food'], ['ground', '--lime']]) {
-      probe.style.color = `var(${value})`;
+    for (const name of ['snake', 'cell', 'day1', 'day2', 'day3', 'day4', 'panel']) {
+      probe.style.color = `var(--${name})`;
       colors[name] = getComputedStyle(probe).color;
     }
     probe.remove();
@@ -42,7 +42,7 @@
   }
 
   function resize() {
-    const width = game.clientWidth, ratio = devicePixelRatio || 1;
+    const width = board.clientWidth, ratio = devicePixelRatio || 1;
     cell = Math.max(13, Math.min(30, width / 53));
     const fit = Math.floor(width / cell + 0.01);
     const changed = fit !== cols || !snake.length;
@@ -57,36 +57,47 @@
     draw();
   }
 
-  function square(x, y, size, color) {
+  function square(x, y, color) {
+    const size = cell * 0.82;
     ctx.fillStyle = color;
-    ctx.fillRect(left + x * cell + (cell - size) / 2, y * cell + (cell - size) / 2, size, size);
+    ctx.beginPath();
+    ctx.roundRect(left + (x + 0.5) * cell - size / 2, (y + 0.5) * cell - size / 2, size, size, cell * 0.18);
+    ctx.fill();
   }
 
   function draw() {
     ctx.clearRect(0, 0, board.width, board.height);
     for (let i = 0; i < days.length; i++) {
       const x = Math.floor(i / 7) - first;
-      if (x >= 0 && x < cols) square(x, (i % 7) + PAD, cell * 0.82, colors.cell);
+      if (x >= 0 && x < cols) square(x, (i % 7) + PAD, colors.cell);
     }
     for (const [k, { count }] of food) {
       const [x, y] = k.split(',').map(Number);
-      square(x, y, cell * (count > 15 ? 0.82 : count > 6 ? 0.7 : count > 2 ? 0.56 : 0.42), colors.food);
-    }
-    snake.forEach(([x, y], i) => square(x, y, cell * (i ? 0.86 : 1), colors.ink));
-    // Fill the gaps between the parts, so the body reads as one line.
-    ctx.fillStyle = colors.ink;
-    for (let i = 1; i < snake.length; i++) {
-      const [ax, ay] = snake[i - 1], [bx, by] = snake[i];
-      if (Math.abs(ax - bx) + Math.abs(ay - by) !== 1) continue;
-      const s = cell * 0.86;
-      ctx.fillRect(left + ((ax + bx) / 2) * cell + (cell - s) / 2, ((ay + by) / 2) * cell + (cell - s) / 2, s, s);
+      square(x, y, count > 15 ? colors.day4 : count > 6 ? colors.day3 : count > 2 ? colors.day2 : colors.day1);
     }
     if (!snake.length) return;
-    const [hx, hy] = snake[0], [dx, dy] = DIRS[dir], e = cell * 0.18;
-    const cx = left + (hx + 0.5) * cell + dx * cell * 0.18, cy = (hy + 0.5) * cell + dy * cell * 0.18;
-    ctx.fillStyle = over ? colors.food : colors.ground;
-    ctx.fillRect(cx - dy * cell * 0.24 - e / 2, cy - dx * cell * 0.24 - e / 2, e, e);
-    ctx.fillRect(cx + dy * cell * 0.24 - e / 2, cy + dx * cell * 0.24 - e / 2, e, e);
+    // The body is one rounded line, broken where it wraps around a wall.
+    const at = ([x, y]) => [left + (x + 0.5) * cell, (y + 0.5) * cell];
+    ctx.beginPath();
+    snake.forEach((part, i) => {
+      const [px, py] = i ? snake[i - 1] : part;
+      const joined = i && Math.abs(px - part[0]) + Math.abs(py - part[1]) === 1;
+      if (joined) ctx.lineTo(...at(part));
+      else { ctx.moveTo(...at(part)); ctx.lineTo(...at(part)); }
+    });
+    ctx.strokeStyle = colors.snake;
+    ctx.lineWidth = cell * 0.76;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.globalAlpha = over ? 0.45 : 1;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    const [hx, hy] = at(snake[0]), [dx, dy] = DIRS[dir];
+    ctx.fillStyle = colors.panel;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.arc(hx + dx * cell * 0.1 + dy * side * cell * 0.17, hy + dy * cell * 0.1 + dx * side * cell * 0.17, cell * 0.085, 0, 7);
+      ctx.fill();
+    }
   }
 
   // Shortest way to a square with food; otherwise the neighbour with the most room.
