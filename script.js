@@ -8,6 +8,7 @@
   const ROWS = 7, BOTTOM = 0.8;
   const board = $('board'), ctx = board.getContext('2d'), game = board.closest('.game');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
   const idle = $('status').textContent;
   let days = [], cell = 20, cols = 53, left = 0, first = 0, top = 2.4;
   let grass = new Map(), total = 0, score = 0, time = 0;
@@ -27,7 +28,7 @@
   function readColors() {
     const probe = document.createElement('i');
     game.append(probe);
-    for (const name of ['cell', 'day1', 'day2', 'day3', 'day4', 'blade1', 'blade2', 'blade3', 'blade4', 'hide', 'shade', 'hoof', 'nose', 'horn', 'horn2', 'eye']) {
+    for (const name of ['cell', 'day1', 'day2', 'day3', 'day4', 'blade1', 'blade2', 'blade3', 'blade4', 'hide', 'shade', 'hoof', 'nose', 'horn', 'horn2', 'rim', 'feather']) {
       probe.style.color = `var(--${name})`;
       colors[name] = getComputedStyle(probe).color;
     }
@@ -104,53 +105,79 @@
 
   // The buffalo looks to the right, stands on y = 0 and has its muzzle above x = 0.
   const SHAPES = {
-    tail: 'M-53 -25C-58 -22-57 -16-58.5 -11',
-    body: 'M-54 -20C-54 -27-48 -30-41 -29.5C-35 -31.5-26 -32-20 -29C-15 -26-14 -19-17 -14C-22 -9.5-44 -9-50 -12C-53 -14-54 -17-54 -20z',
-    egret: 'M-44.5 -33C-41 -39-35.5 -39-33.8 -36.8C-32.5 -39-34.8 -41-33.6 -43.4C-32.6 -45.2-30 -44.8-29.8 -43C-30.5 -41.8-31.6 -42-31.7 -41C-31.4 -39-31 -36-33.5 -34C-36.5 -32-41 -33.2-44.5 -33z',
-    egretLegs: 'M-38.5 -30v-3.5M-36.5 -30v-3.5',
-    beak: 'M-30 -43.8l5.4 1.5-5.5 .4z',
-    horn2: 'M-12.5 -27C-13 -33-18 -37-24.5 -36.5C-19.5 -34.5-17 -31-16.5 -26.5z',
-    face: 'M-22 -27C-17 -29.3-11 -28.5-7.5 -25L0 -16.5C1.5 -13.5-1 -11.3-4 -11.6L-11 -14C-14 -14-18 -13-21 -14z',
-    nose: 'M-3.6 -20.2L0 -16.5C1.5 -13.5-1 -11.3-4 -11.6L-6.3 -12.4C-3.5 -14-2.8 -17-3.6 -20.2z',
-    ear: 'M-15 -23.5C-20 -24.5-22.5 -21.5-23 -19C-19 -18.5-15.5 -20-13.8 -22z',
-    horn: 'M-10.5 -26C-12 -31.5-18 -35-27 -32.5C-20.5 -31.8-16.5 -29-15.3 -24.3z',
-    leg: 'M-2.4 -1h5.2l-.5 12.4h-4.2z',
-    hoof: 'M-2 11.2h4.4l.5 2.8h-5.4z',
+    tail: 'M-53.5 -25C-58 -23.5-58.5 -18-58 -13.5',
+    tuft: 'M-58.6 -14.5C-60.8 -11-60.4 -7.5-58.2 -5.5C-56 -7.5-55.8 -11-57.3 -14.5z',
+    body: 'M-55 -19.5C-55.5 -27-50.5 -30.8-43.5 -30.6C-37.5 -30.4-34 -31.6-28 -31.6C-20.5 -31.6-14 -28-13 -21.5C-12.5 -16-16 -12.5-21.5 -11C-29 -9-42 -9-48.5 -10.2C-53 -11.5-54.8 -14.5-55 -19.5z',
+    belly: 'M-52.5 -14C-45 -11.5-28 -11.5-17 -14.5C-18.5 -12.4-20 -11.5-21.5 -11C-29 -9-42 -9-48.5 -10.2C-50.5 -10.9-51.8 -12.3-52.5 -14z',
+    leg: 'M-4.6 -4C-4.8 2-2.9 4-2.7 11.5h5.4C2.8 5 4.9 2 4.6 -4z',
+    hoof: 'M-2.8 10.6h5.6l.5 2.5q.1 .9-.8 .9h-5q-.9 0-.8-.9z',
+    egret: 'M-49.5 -32.5C-46 -38.5-40.5 -38.5-38.8 -36.3C-37.5 -38.5-39.8 -40.5-38.6 -42.9C-37.6 -44.7-35 -44.3-34.8 -42.5C-35.5 -41.3-36.6 -41.5-36.7 -40.5C-36.4 -38.5-36 -35.5-38.5 -33.5C-41.5 -31.5-46 -32.7-49.5 -32.5z',
+    egretLegs: 'M-43.5 -33.5v3.5M-41.5 -33.5v3.5',
+    beak: 'M-35 -43.3l5 1.5-5.1 .5z',
+    horn2: 'M-9.5 -27.5C-8 -33.5-11 -38.5-17.5 -41.5C-14.5 -37-14 -32-14.5 -27z',
+    head: 'M-22 -27.5C-18.5 -31.5-11.5 -31.8-8 -28C-5.8 -25.5-4 -22-.8 -20.6C2.8 -19 3.4 -14.2 .8 -12C-1.8 -10-6 -10.4-9.5 -11.8C-14 -13-18.5 -13-22 -16z',
+    nose: 'M-2.8 -21.7C-2.2 -21.2-1.5 -20.9-.8 -20.6C2.8 -19 3.4 -14.2 .8 -12C-1.2 -10.5-4 -10.4-6.7 -10.9C-4.2 -13.5-5.2 -18-2.8 -21.7z',
+    mouth: 'M-6.2 -13.5Q-3.8 -12-1 -12.9',
+    ear: 'M-14.8 -24.5C-19 -27.5-24.5 -26.5-27 -22.5C-23.5 -19.5-18 -19.3-14.3 -21.8z',
+    earIn: 'M-16.5 -23.7C-19.5 -25.2-22.8 -24.7-24.6 -22.6C-22 -21.2-18.8 -21.2-16.5 -22.4z',
+    horn: 'M-11.3 -26.8C-11.5 -33.5-17.5 -38.3-28.5 -37.8C-22.5 -35.8-18.5 -31.5-17.6 -26.3Q-14.5 -24.9-11.3 -26.8z',
+    rings: 'M-12.3 -30.3Q-15.3 -30.7-17.9 -28.9M-14 -33.2Q-17 -33-19.2 -31',
+    collar: 'M-23.5 -30.8Q-17.5 -22-20.5 -11.5',
   };
   for (const name in SHAPES) SHAPES[name] = new Path2D(SHAPES[name]);
 
+  const LEGS = [[-42, 1, 'shade'], [-20.5, -1, 'shade'], [-48.5, -1, 'hide'], [-26.5, 1, 'hide']];
+
   function drawBuffalo(now) {
     const b = buffalo, [dx, dy] = b.next ? DIRS[heading] : [0, 0], u = Math.max(1, cell / 16);
-    const paint = (shape, color) => { ctx.fillStyle = color; ctx.fill(SHAPES[shape]); };
+    const swing = b.next ? Math.sin(b.legs) * 0.3 : 0;
+    const bob = b.next ? Math.abs(Math.sin(b.legs)) * -0.8 : 0;
+    const wag = still.matches ? 0 : 0.06 + Math.sin(now / 420) * 0.2;
+    // In the rim pass, every shape gets the same colour and a thick edge.
+    let rim = false;
+    const paint = (shape, color) => {
+      ctx.fillStyle = rim ? colors.rim : color;
+      ctx.fill(SHAPES[shape]);
+      if (rim) { ctx.strokeStyle = colors.rim; ctx.lineWidth = 2.2; ctx.stroke(SHAPES[shape]); }
+    };
+    const line = (shape, color, width) => { ctx.strokeStyle = rim ? colors.rim : color; ctx.lineWidth = rim ? width + 2.2 : width; ctx.stroke(SHAPES[shape]); };
     const dot = (x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
-    const swing = b.next ? Math.sin(b.legs) * 0.32 : 0;
+    const part = (x, y, angle, paintPart) => { ctx.save(); ctx.translate(x, y); ctx.rotate(angle); paintPart(); ctx.restore(); };
+    const tail = () => part(-53.5, -25, wag, () => {
+      ctx.translate(53.5, 25);
+      line('tail', colors.hide, 2); paint('tuft', colors.shade);
+    });
+    const legs = () => {
+      for (const [x, sign, color] of LEGS) part(x, -14, swing * sign, () => { paint('leg', colors[color]); paint('hoof', colors.hoof); });
+    };
+    const head = (paintHead) => part(-18, -21, b.head * 0.75, () => { ctx.translate(18, 21); paintHead(); });
+
     ctx.save();
     ctx.translate(left + (b.x + dx * b.step + 0.5) * cell + b.turn * 9 * u, (b.y + dy * b.step + top + 0.91) * cell);
     ctx.scale((Math.abs(b.turn) < 0.08 ? 0.08 : b.turn) * u, u);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.fillStyle = 'rgb(0 0 0 / 0.18)';
-    ctx.beginPath(); ctx.ellipse(-34, 0, 25, 2.6, 0, 0, 7); ctx.fill();
-    ctx.save();
-    ctx.translate(-53, -25); ctx.rotate(still.matches ? 0 : 0.1 + Math.sin(now / 420) * 0.22); ctx.translate(53, 25);
-    ctx.strokeStyle = colors.shade; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.stroke(SHAPES.tail);
-    ctx.restore();
-    for (const [x, sign, color] of [[-43.6, 1, 'shade'], [-21.6, -1, 'shade'], [-48.6, -1, 'hide'], [-27.1, 1, 'hide']]) {
-      ctx.save();
-      ctx.translate(x, -14); ctx.rotate(swing * sign);
-      paint('leg', colors[color]); paint('hoof', colors.hoof);
-      ctx.restore();
+    ctx.beginPath(); ctx.ellipse(-34, 0, 25, 2.4, 0, 0, 7); ctx.fill();
+    // On the dark panel, a light rim keeps the black buffalo visible.
+    if (dark.matches) {
+      rim = true;
+      tail(); legs(); paint('body');
+      head(() => { for (const shape of ['horn2', 'head', 'ear', 'horn']) paint(shape); });
+      rim = false;
     }
-    paint('body', colors.hide);
-    ctx.save();
-    ctx.translate(0, b.next ? Math.abs(Math.sin(b.legs)) * -0.8 : 0);
-    ctx.strokeStyle = '#e9a92f'; ctx.lineWidth = 0.9; ctx.stroke(SHAPES.egretLegs);
-    ctx.strokeStyle = colors.hoof; ctx.lineWidth = 0.5; ctx.stroke(SHAPES.egret);
-    paint('egret', '#fff'); paint('beak', '#e9a92f'); dot(-31.7, -43.2, 0.55, '#18211c');
-    ctx.restore();
-    ctx.translate(-18, -21); ctx.rotate(b.head * 0.76); ctx.translate(18, 21);
-    paint('horn2', colors.horn2); paint('face', colors.hide); paint('nose', colors.nose);
-    dot(-0.6, -15.2, 0.7, '#18211c');
-    paint('ear', colors.shade); paint('horn', colors.horn);
-    dot(-8.3, -21.3, 1.2, colors.eye);
+    tail(); legs();
+    paint('body', colors.hide); paint('belly', colors.shade);
+    part(0, bob, 0, () => {
+      line('egretLegs', '#e9a92f', 1); line('egret', colors.feather, 0.6);
+      paint('egret', '#fff'); paint('beak', '#e9a92f'); dot(-36.7, -42.7, 0.6, '#18211c');
+    });
+    head(() => {
+      paint('horn2', colors.horn2); paint('head', colors.hide); paint('nose', colors.nose);
+      line('mouth', colors.shade, 0.8); dot(0.3, -17.3, 0.9, colors.shade);
+      paint('ear', colors.shade); paint('earIn', colors.nose);
+      paint('horn', colors.horn); line('rings', colors.horn2, 0.8);
+      dot(-9, -22.3, 2.3, '#fff'); dot(-8.6, -22.2, 1.5, '#18211c'); dot(-8.1, -22.8, 0.5, '#fff');
+    });
     ctx.restore();
   }
 
@@ -293,7 +320,7 @@
 
   const recolor = () => { readColors(); if (days.length) draw(0); };
   readColors();
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+  dark.addEventListener('change', recolor);
   const watchSize = new ResizeObserver(() => { if (days.length) resize(); });
   watchSize.observe(game);
   const watchView = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; });
