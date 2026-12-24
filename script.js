@@ -222,12 +222,14 @@
     buffalo.pause = playing ? 0.16 : 0.6;
     $('score').textContent = score;
     $('status').textContent = `${niceDate(g.date)}: ${g.count} contribution${g.count === 1 ? '' : 's'}`;
-    if (score === total && playing) finish();
+    if (!playing) return;
+    if (score === total) finish(); else sound.play('munch', score - 1);
   }
 
   function finish() {
     const taken = Math.round(time * 10) / 10, before = best.get();
     over = true; playing = false;
+    sound.play('win');
     if (!before || taken < before) best.set(taken);
     game.classList.remove('playing');
     $('pad').hidden = true;
@@ -276,6 +278,7 @@
     if (playing) return stop();
     reset();
     playing = true;
+    sound.play('moo');
     game.classList.add('playing');
     $('pad').hidden = false;
     $('play').textContent = 'Stop';
@@ -292,6 +295,8 @@
   $('pad').addEventListener('pointerdown', (e) => { const d = e.target.dataset.d; if (d) turn(d); });
   let touch = null;
   board.addEventListener('pointerdown', (e) => { touch = [e.clientX, e.clientY]; });
+  board.addEventListener('click', (e) => { if (!playing && onBuffalo(e)) sound.play('moo'); });
+  board.addEventListener('mousemove', (e) => { board.style.cursor = !playing && sound.on && onBuffalo(e) ? 'pointer' : ''; });
   board.addEventListener('pointermove', (e) => {
     if (!playing || !touch) return;
     const dx = e.clientX - touch[0], dy = e.clientY - touch[1];
@@ -300,6 +305,21 @@
     touch = [e.clientX, e.clientY];
   });
   addEventListener('pointerup', () => { touch = null; });
+
+  // Outside a game, a click on the buffalo makes it moo.
+  function onBuffalo(e) {
+    const b = buffalo, [dx, dy] = b.next ? DIRS[heading] : [0, 0], u = Math.max(1, cell / 16);
+    const x = (e.offsetX - left - (b.x + dx * b.step + 0.5) * cell) * b.side / u - 9, y = (e.offsetY - (b.y + dy * b.step + top + 0.91) * cell) / u;
+    return x > -64 && x < 8 && y > -48 && y < 6;
+  }
+
+  const showSound = () => $('sound').setAttribute('aria-pressed', String(sound.on));
+  $('sound').addEventListener('click', () => {
+    sound.on = !sound.on;
+    showSound();
+    if (!playing) sound.play('moo');
+  });
+  showSound();
 
   function frame(now) {
     requestAnimationFrame(frame);

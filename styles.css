@@ -70,6 +70,9 @@ canvas:focus { outline: none; }
 .hud #status { flex: 1; font-size: 16px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .score { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .score #time { margin-left: 10px; font-weight: 400; color: var(--soft); }
+#sound { width: 48px; padding: 0; }
+#sound[aria-pressed="true"] .off, #sound[aria-pressed="false"] .on { display: none; }
+#sound[aria-pressed="false"] { color: var(--soft); }
 .pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 16px; }
 .pad[hidden] { display: none; }
 .pad button { min-height: 56px; border: 1px solid var(--line); border-radius: 10px; background: var(--tint); color: inherit; font: 500 22px Inter, Arial; touch-action: manipulation; }
@@ -156,6 +159,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6p
   .game { padding: 4px 14px 16px; }
   .hud { flex-wrap: wrap; }
   .hud #status { flex-basis: 100%; min-height: 3.3em; }
-  .hud .btn { margin-left: auto; }
+  .hud #sound { margin-left: auto; }
+  .hud { column-gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .shot img, .btn, .prs a { transition: none; } }

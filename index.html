@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=5">
+<link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
@@ -52,6 +52,9 @@
     <div class="hud">
       <p id="status">My last year on GitHub. The grass grows on days with contributions.</p>
       <p class="score" aria-hidden="true"><span id="score">0</span>/<span id="goal">0</span><span id="time"></span></p>
+      <button class="btn line" id="sound" type="button" aria-label="Sound" aria-pressed="true" title="Sound">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
       <button class="btn" id="play" type="button">Play it yourself</button>
     </div>
     <div class="pad" id="pad" hidden>
@@ -195,6 +198,7 @@
   <p>© 2026 Trinh Van Duc</p>
   <p>My products are free. <a href="https://github.com/sponsors/duc99nd">Sponsor on GitHub</a>, <a href="https://kitlocal.dev/sponsor">by VietQR</a> or <a href="https://kitlocal.dev/advertise">as a company</a>.</p>
 </footer>
-<script src="./script.js?v=5"></script>
+<script src="./sound.js?v=6"></script>
+<script src="./script.js?v=6"></script>
 </body>
 </html>
